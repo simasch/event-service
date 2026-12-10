@@ -113,3 +113,25 @@ Readings: (a) the system rejects the event; (b) the system ignores the value and
 
 FR-012 lists the fields of an event, and FR-017 and the glossary make the occurred time and the correlation identity optional for the producer. No requirement says if an event can have no properties or no payload.
 Readings: (a) event type and payload mandatory; (b) only the event type mandatory; (c) at least one property mandatory as well.
+
+## OQ-011: Is the publish time the time when the service receives the event, or when the topic confirms the write?
+
+**Element:** UC-001 step 5  
+**Raised by:** /use-case-spec, 2026-12-10  
+**Blocking:** No  
+**Status:** Open  
+**Assumed:** The publish time is the time when the service received the event; the service sets it before the write (FR-017).  
+
+The glossary defines the publish time as the time "when the log received the event" and says that the service determines it. FR-017 says that the service sets it. With a hold (A6), the two times can differ by up to the hold time, which moves the window of a query (FR-051).
+Readings: (a) the time when the service received the event; (b) the time when the topic confirmed the write.
+
+## OQ-012: What happens to a pending write when the hold time ends?
+
+**Element:** UC-001 A7  
+**Raised by:** /use-case-spec, 2026-12-10  
+**Blocking:** No  
+**Status:** Open  
+**Assumed:** The system withdraws the pending write before it tells the event producer that the event is not written, so the topic never writes the event later.  
+
+FR-006 says that the system gives an error after the hold time, so that it never discards an event. A write that is still pending can reach the topic after the error, and a resend by the producer then gives a duplicate (see OQ-008).
+Readings: (a) the system withdraws the write before the error; (b) the error says that the result is unknown, and the event can still appear.

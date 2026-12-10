@@ -23,7 +23,7 @@
 2. The system finds the current registry entry of the event type and the topic that the entry gives.
 3. The system confirms that the event producer owns the event type and that the event type has the state ENABLED.
 4. The system validates the event as the event producer sent it.
-5. The system completes the event: it gives a new event identity, sets the event producer, the version of the event type and the publish time, sets the occurred time when the event producer gave none, and sets the correlation identity to the event identity when the event producer gave none.
+5. The system completes the event: it gives a new event identity, sets the event producer and the version of the event type, sets the publish time to the time when the system received the event, sets the occurred time when the event producer gave none, and sets the correlation identity to the event identity when the event producer gave none.
 6. The system checks the occurred time and the size of the completed event.
 7. The system writes the event to the topic, keyed by its correlation identity, and the topic confirms the write.
 8. The system adds the event to the last events of the topic that the index status checks.
@@ -92,9 +92,10 @@
 **Flow:**
 
 1. The system holds the event producer and tries again to write the event until the hold time ends.
-2. The system gives the event producer an error that states that the topic is full and that the event is not written.
-3. The system publishes an observability record of the publish with the outcome FAILED.
-4. Use case ends.
+2. The system withdraws the event, so that the topic cannot write it later.
+3. The system gives the event producer an error that states that the topic is full and that the event is not written.
+4. The system publishes an observability record of the publish with the outcome FAILED.
+5. Use case ends.
 
 ### A8: Event Identity Not Received
 
@@ -159,7 +160,7 @@ The system uses the correlation identity of the event as the key in the topic, s
 
 ### BR-010: Hold Time
 
-When the topic is full, the system holds the event producer for the hold time that a global configuration property gives. An event is written when the topic confirms the write. The system never discards a written event. When the hold time ends before the write, the system tells the event producer that the event is not written.
+When the topic is full, the system holds the event producer for the hold time that a global configuration property gives. An event is written when the topic confirms the write. The system never discards a written event. When the hold time ends before the write, the system withdraws the event and then tells the event producer that the event is not written.
 
 ### BR-011: Last Events for the Index Status
 
