@@ -1,9 +1,7 @@
 # Requirements: immutable event log and late-subscriber queries
 
 **Status:** Draft for review  
-**Design reference:** docs/design-notes.md  
 **Glossary:** docs/glossary.md  
-**Open questions:** docs/open_questions.md  
 
 This catalog gives the requirements for an immutable event log on Apache Pulsar. It also gives the requirements for a query service. A subscriber uses the query service to get events that the log published before the subscriber arrived.
 
@@ -13,7 +11,7 @@ A functional requirement is a user story: as a role, I want a goal, so that I ge
 
 Every query resolves to one topic. Several event types can share a query only when they share a topic. The system has no hand-off across topics.
 
-This catalog does not give the design. The design is in the design reference above. The reader must know message systems, Apache Pulsar and Elasticsearch.
+This catalog does not give the design. The reader must know message systems, Apache Pulsar and Elasticsearch.
 
 ## Functional requirements
 
@@ -145,7 +143,7 @@ This catalog does not give the design. The design is in the design reference abo
 | FR-126 | Index Status | As a platform operator, I want an index status that reads the last events that the system sent to each topic and asks the index for them, so that I know if the index holds the events. The system keeps a map of the last 2 events of each topic. It loads them at startup and adds an event after Pulsar acknowledges the write. The report names the Elasticsearch URL, the topics and the latest ingestion time of each topic. It also names each event that the index lacks. | High | Open |
 | FR-127 | Ingested Field | As a platform operator, I want the ingest pipeline of Elasticsearch to add the field `ingested_at` to each document, so that the ingestion time of an event is the time from its publish time to `ingested_at`. | High | Open |
 | FR-128 | Operation Observability | As a platform operator, I want each use case to publish an observability record for each execution, so that I see when an operation ran, how long it took and how it ended. The record holds the timestamp, the duration and the outcome. The system publishes it with Micrometer as spans and metrics. The outcome is SUCCESS when the operation ends normally and FAILED when a method catches an exception. The periodic calculation of FR-129 also has a record. | High | Open |
-| FR-129 | Ingestion Time Measurement | As a platform operator, I want UC-008 to calculate the ingestion time from the publish time to `ingested_at` with an asynchronous job, so that I see the delay of the index without a request. The job runs at a period that a global configuration property gives. It publishes the ingestion time as observability data. | High | Open |
+| FR-129 | Ingestion Time Measurement | As a platform operator, I want the system to calculate the ingestion time from the publish time to `ingested_at` with an asynchronous job, so that I see the delay of the index without a request. The job runs at a period that a global configuration property gives. It publishes the ingestion time as observability data. | High | Open |
 
 Table 1 Delivery record fields
 
@@ -293,3 +291,4 @@ The glossary names the Pulsar message identifier log position. The previous draf
 | 0.30    | 2026-12-09 | Glossary: Ingested At is the timestamp in Elasticsearch that records when Elasticsearch ingested a record. |
 | 0.31    | 2026-12-09 | Added FR-128 (each use case publishes an observability record with the timestamp, the duration and the outcome of each operation) and FR-129 (UC-008 calculates the ingestion time at a fixed period and publishes it). Glossary: Observability Record. OQ-239 to OQ-244 record the open points. |
 | 0.32    | 2026-12-09 | OQ-226: FR-091 says that an owner also updates its event types and subscribes to any event. OQ-231: NFR-008 gives the growth estimate as a duration. OQ-239 to OQ-243: FR-128 names Micrometer and the outcomes SUCCESS and FAILED. FR-129 names the global period and the term Ingestion Time. Added C-020 (Micrometer with OpenTelemetry). Glossary: the term Ingestion Time names the interval from the publish time to Ingested At. |
+| 0.33    | 2026-12-10 | Removed the links to the design notes and the open questions. FR-129 names the system and not UC-008. Glossary: the term Auditor names no use case. |
