@@ -91,3 +91,25 @@ Readings: (a) the producer authenticates with the owner identity; (b) the regist
 
 BR-007 forbids an event identity from the producer, so the system cannot detect a resend. A subscriber drops a duplicate by event identity (FR-069), which does not help here.
 Readings: (a) a resend gives a second event, and the subscriber deduplicates by a business value; (b) the producer gives an idempotency value that the system checks for a period; (c) the producer can ask for its last events by correlation identity.
+
+## OQ-009: Does the system reject an event that carries an event identity or a topic, or does it ignore the value?
+
+**Element:** UC-001 A4  
+**Raised by:** /use-case-spec, 2026-12-10  
+**Blocking:** No  
+**Status:** Open  
+**Assumed:** The system rejects such an event (BR-007, BR-008).  
+
+FR-013 says that the service gives the event identity, and FR-018 says that the event carries no topic. Neither says what happens when the producer sends one.
+Readings: (a) the system rejects the event; (b) the system ignores the value and uses its own.
+
+## OQ-010: Which parts of an event are mandatory?
+
+**Element:** UC-001 BR-013  
+**Raised by:** /use-case-spec, 2026-12-10  
+**Blocking:** No  
+**Status:** Open  
+**Assumed:** The event type and the event payload are mandatory; the properties, the correlation identity and the occurred time are optional.  
+
+FR-012 lists the fields of an event, and FR-017 and the glossary make the occurred time and the correlation identity optional for the producer. No requirement says if an event can have no properties or no payload.
+Readings: (a) event type and payload mandatory; (b) only the event type mandatory; (c) at least one property mandatory as well.
