@@ -1,0 +1,46 @@
+@startuml Use Cases Overview
+left to right direction
+
+actor "Event Producer" as producer
+actor "Subscriber" as subscriber
+actor "Event Owner" as owner
+actor "Platform Operator" as operator
+actor "Auditor" as auditor
+actor "Timer" as timer
+actor "Elasticsearch" as elasticsearch
+
+rectangle "Event Service" {
+    usecase "UC-001\nPublish Event" as UC001
+    usecase "UC-002\nFetch Events" as UC002
+    usecase "UC-003\nStart Event Service" as UC003
+    usecase "UC-004\nExamine Event History" as UC004
+    usecase "UC-005\nManage Event Type" as UC005
+    usecase "UC-006\nRegister Listener" as UC006
+    usecase "UC-007\nRemove Stale Subscriptions" as UC007
+    usecase "UC-008\nDelete Subscription" as UC008
+    usecase "UC-009\nCheck Index Status" as UC009
+    usecase "UC-010\nMeasure Ingestion Time" as UC010
+}
+
+producer --> UC001
+subscriber --> UC002
+subscriber --> UC006
+subscriber --> UC008
+owner --> UC005
+operator --> UC003
+operator --> UC008
+operator --> UC009
+auditor --> UC004
+timer --> UC007
+timer --> UC010
+
+UC004 --> elasticsearch
+UC009 --> elasticsearch
+
+note bottom of timer
+  The system starts these use cases
+  at the period that a global
+  configuration property gives.
+end note
+
+@enduml
