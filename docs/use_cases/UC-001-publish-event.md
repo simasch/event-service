@@ -33,7 +33,7 @@
 
 ### A1: Unknown Event Type
 
-**Trigger:** The event names no event type, or the event registry holds no event type with the given name (step 2)  
+**Trigger:** The event has no event type, or the event registry holds no event type with the given name (step 2)  
 **Flow:**
 
 1. The system rejects the event and names the missing or unknown event type.
