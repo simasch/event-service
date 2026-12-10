@@ -7,7 +7,7 @@
 **Primary Actor:** Event Producer  
 **Goal:** The event producer records a business fact as an event in the topic of its event type and receives the event identity, so that a subscriber can read the event later.  
 **Trigger:** An event producer submits a new event to the event service.  
-**Status:** Draft  
+**Status:** Reviewed  
 
 **Requirements:** [FR-001, FR-006, FR-012, FR-013, FR-014, FR-017, FR-018, FR-019, FR-020, FR-028, FR-091, FR-106, FR-126, FR-128, C-008, C-012, C-014, C-020](../requirements.md)  
 **Layers:** API
