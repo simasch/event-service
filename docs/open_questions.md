@@ -69,3 +69,25 @@ Readings: (a) the system rejects a payload that is not JSON; (b) the system acce
 
 The product owner decided that the system rejects an occurred time in the future. C-012 assumes "a known and small clock difference" but gives no value and no source.
 Readings: (a) a global configuration property; (b) a fixed value, for example 5 seconds; (c) no tolerance.
+
+## OQ-007: How does the system know that an event producer owns an event type?
+
+**Element:** UC-001 BR-001  
+**Raised by:** /use-case-spec, 2026-12-10  
+**Blocking:** No  
+**Status:** Open  
+**Assumed:** The authenticated identity of the event producer is the owner identity that the current registry entry names.  
+
+FR-091 says that a producer publishes only events of an event type that it owns. The glossary calls the event producer a program and the event owner a person. REGISTRY_ENTRY.owner holds the identity of the event owner, and the entity model has no link between a producer identity and an owner.
+Readings: (a) the producer authenticates with the owner identity; (b) the registry entry lists the producer identities that may publish; (c) a separate mapping from producer to owner.
+
+## OQ-008: How does an event producer avoid a second event after it lost the event identity?
+
+**Element:** UC-001 A8  
+**Raised by:** /use-case-spec, 2026-12-10  
+**Blocking:** No  
+**Status:** Open  
+**Assumed:** The topic keeps the event; when the event producer sends it again, the system creates a second event with a new event identity.  
+
+BR-007 forbids an event identity from the producer, so the system cannot detect a resend. A subscriber drops a duplicate by event identity (FR-069), which does not help here.
+Readings: (a) a resend gives a second event, and the subscriber deduplicates by a business value; (b) the producer gives an idempotency value that the system checks for a period; (c) the producer can ask for its last events by correlation identity.
