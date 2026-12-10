@@ -22,12 +22,13 @@
 1. The event producer sends an event with its event type, its properties and its event payload, and optionally a correlation identity and an occurred time.
 2. The system finds the current registry entry of the event type and the topic that the entry gives.
 3. The system confirms that the event producer owns the event type and that the event type has the state ENABLED.
-4. The system completes the event: it gives a new event identity, sets the event producer, the version of the event type and the publish time, sets the occurred time when the event producer gave none, and sets the correlation identity to the event identity when the event producer gave none.
-5. The system validates the completed event.
-6. The system writes the event to the topic, keyed by its correlation identity, and the topic confirms the write.
-7. The system adds the event to the last events of the topic that the index status checks.
-8. The system returns the event identity to the event producer.
-9. The system publishes an observability record of the publish with the outcome SUCCESS.
+4. The system validates the event as the event producer sent it.
+5. The system completes the event: it gives a new event identity, sets the event producer, the version of the event type and the publish time, sets the occurred time when the event producer gave none, and sets the correlation identity to the event identity when the event producer gave none.
+6. The system checks the occurred time and the size of the completed event.
+7. The system writes the event to the topic, keyed by its correlation identity, and the topic confirms the write.
+8. The system adds the event to the last events of the topic that the index status checks.
+9. The system returns the event identity to the event producer.
+10. The system publishes an observability record of the publish with the outcome SUCCESS.
 
 ## Alternative Flows
 
@@ -60,34 +61,34 @@
 
 ### A4: Invalid Event
 
-**Trigger:** The event breaks one or more of the rules BR-003, BR-004, BR-005, BR-007, BR-008 and BR-013 (step 5)  
+**Trigger:** The event breaks one or more of the rules BR-003, BR-004, BR-007, BR-008 and BR-013 (step 4)  
 **Flow:**
 
 1. The system rejects the event and names each rule that the event breaks.
 2. The system publishes an observability record of the publish with the outcome FAILED.
 3. Use case ends.
 
-### A5: Event Too Large
+### A5: Completed Event Not Accepted
 
-**Trigger:** The completed event is larger than the message size limit of BR-006 (step 5)  
+**Trigger:** The occurred time breaks BR-005, or the completed event is larger than the message size limit of BR-006 (step 6)  
 **Flow:**
 
-1. The system rejects the event and names the size of the event and the permitted size.
+1. The system rejects the event and names each rule that the event breaks; for BR-006 it also names the size of the event and the permitted size.
 2. The system publishes an observability record of the publish with the outcome FAILED.
 3. Use case ends.
 
 ### A6: Topic Full for a Short Time
 
-**Trigger:** The topic is full, and it has space again before the hold time ends (step 6)  
+**Trigger:** The topic is full, and it has space again before the hold time ends (step 7)  
 **Flow:**
 
 1. The system holds the event producer and tries again to write the event.
 2. The topic confirms the write.
-3. Use case continues at step 7.
+3. Use case continues at step 8.
 
 ### A7: Topic Full for the Hold Time
 
-**Trigger:** The topic is full, and it is still full when the hold time ends (step 6)  
+**Trigger:** The topic is full, and it is still full when the hold time ends (step 7)  
 **Flow:**
 
 1. The system holds the event producer and tries again to write the event until the hold time ends.
@@ -97,7 +98,7 @@
 
 ### A8: Event Identity Not Received
 
-**Trigger:** The system cannot return the event identity because the connection to the event producer has ended (step 8)  
+**Trigger:** The system cannot return the event identity because the connection to the event producer has ended (step 9)  
 **Flow:**
 
 1. The topic keeps the event with its event identity.
@@ -168,6 +169,6 @@ The system keeps the last 2 events of each topic for the index status. It adds a
 
 Each execution of this use case publishes an observability record with the timestamp, the duration and the outcome: SUCCESS when the system returns the event identity without an error, FAILED for every rejection and every other end.
 
-### BR-013: Mandatory Parts
+### BR-013: Mandatory Payload
 
-An event has an event type and an event payload. The properties, the correlation identity and the occurred time are optional.
+An event has an event payload. A1 handles an event without an event type. The properties, the correlation identity and the occurred time are optional.
