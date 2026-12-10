@@ -36,3 +36,36 @@ Readings: (a) the event type has the state; (b) each registry entry has the stat
 
 FR-118 says that a file is applied once, but it does not give the fingerprint method.
 Readings: (a) SHA-256 of the content, unique; (b) file name and fingerprint unique together, so the same content under a new name applies again.
+
+## OQ-004: Which version does a published event carry: the schema version or the version of the registry entry?
+
+**Element:** UC-001 step 5  
+**Raised by:** /use-case-spec, 2026-12-10  
+**Blocking:** No  
+**Status:** Open  
+**Assumed:** The event carries the schema version of the current registry entry of its event type.  
+
+FR-012 says that each event carries "an event type and version". The registry entry has two versions: `version` (the number of the registration) and `schema_version` (the structure of the payload).
+Readings: (a) the schema version of the current registry entry; (b) the version number of the registry entry; (c) both.
+
+## OQ-005: Must the event payload be a JSON document?
+
+**Element:** UC-001 BR-004  
+**Raised by:** /use-case-spec, 2026-12-10  
+**Blocking:** No  
+**Status:** Open  
+**Assumed:** The system rejects an event whose payload is not a JSON document, and it checks no schema (C-014).  
+
+The glossary defines the event with "a JSON payload". No requirement says what the system does with a payload that is not JSON.
+Readings: (a) the system rejects a payload that is not JSON; (b) the system accepts any payload as given.
+
+## OQ-006: Which clock difference does the check of a future occurred time allow?
+
+**Element:** UC-001 BR-005  
+**Raised by:** /use-case-spec, 2026-12-10  
+**Blocking:** No  
+**Status:** Open  
+**Assumed:** A global configuration property gives the permitted clock difference.  
+
+The product owner decided that the system rejects an occurred time in the future. C-012 assumes "a known and small clock difference" but gives no value and no source.
+Readings: (a) a global configuration property; (b) a fixed value, for example 5 seconds; (c) no tolerance.
